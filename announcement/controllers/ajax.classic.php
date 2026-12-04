@@ -2,19 +2,33 @@
 
 class ajaxCtrl extends jController {
 
+    /**
+     * Returns the login of the connected user, or null if the user is not connected.
+     */
+    private function getUserLogin()
+    {
+        return jAuth::isConnected() ? jAuth::getUserSession()->login : null;
+    }
+
     /* ***
         Get the last announcement for repository and/or project
     *** */
     public function getLastInfo(){
-        $user = $this->param('user');
         $repository = $this->param('repository');
         $project = $this->param('project');       
-        $profile = 'announcement';        
-
-        $lastCloseRepo = NULL;
+        $profile = 'announcement';
         
+        $rep = $this->getResponse('json');
+        $rep->data = array();
+        // No message for a repository the user cannot view
+        if (!jAcl2::check('lizmap.repositories.view', $repository)) {
+            return $rep;
+        }
 
-        if (!empty($user)) {   
+        $lastCloseRepo = null;     
+        $lastCloseRepoProj = null;
+        $user = $this->getUserLogin();
+        if ($user !== null) {  
             $dao = jDao::get('announcementAdmin~announcementClose', $profile);
             $lastCloseRepo = $this->getRepoLastAnnouncmentCloseTimeStamp($dao, $user, $repository);
             $lastCloseRepoProj = $this->getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project);
@@ -30,7 +44,7 @@ class ajaxCtrl extends jController {
         if(count($lastInfoProject)>0){
             $lastInfo['project'] = $lastInfoProject;            
         }        
-        $rep = $this->getResponse('json');
+
         $rep->data = $lastInfo;
         return $rep; 
     }
@@ -125,23 +139,24 @@ class ajaxCtrl extends jController {
         display again until new message
     *** */
     public function setCloseInfo(){
-        $repository = $this->param('repository');
-        $project = $this->param('project');
-        $user = $this->param('user');
-        if (!empty($user)) { 
-            $profile = 'announcement';
-            $dao = jDao::get('announcementAdmin~announcementClose', $profile);
+        $rep = $this->getResponse('json');
 
-            $record = jDao::createRecord('announcementAdmin~announcementClose', $profile);
-            $record->user = $user;
-            $record->repository = $repository;
-            $record->project = $project;
-
-            $dao->insert($record);  
-
-            $rep = $this->getResponse('json');
-            $rep->data = "{'response':'closed'}";
+        $user = $this->getUserLogin();
+        if ($user === null) {
+            $rep->data = array('result' => 'anonymous');
             return $rep;
         }
+
+        $profile = 'announcement';
+        $dao = jDao::get('announcementAdmin~announcementClose', $profile);
+        $record = jDao::createRecord('announcementAdmin~announcementClose', $profile);
+        $record->user = $user;
+        $record->repository = $this->param('repository');
+        $record->project = $this->param('project');
+        $dao->insert($record); 
+        
+        $rep->data = array('result' => 'closed');
+        return $rep;
+        
     }
 }

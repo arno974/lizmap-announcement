@@ -5,12 +5,6 @@ lizMap.events.on({
             project: lizUrls.params.project,
         };
 
-        if( $('#info-user-login').length ){
-            if( $('#info-user-login').text() ){
-                repoProjectParams["user"] = $('#info-user-login').text();
-            }
-        };
-
         $.get(
             announcementConfig.urlGetLastInfo, repoProjectParams, function(data) {
                 // Messages received, with 'alert' as default display type
