@@ -1,7 +1,7 @@
 #lizmap-announcement-alert{ 
     position: absolute;
-    top: 12px;
-    right: 50px;
+    top: 82px;
+    right: 10px;
     width: 30%;
     z-index:1000;
 }
