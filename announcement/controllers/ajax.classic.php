@@ -13,7 +13,8 @@ class ajaxCtrl extends jController {
     /* ***
         Get the last announcement for repository and/or project
     *** */
-    public function getLastInfo(){
+    public function getLastInfo()
+    {
         $repository = $this->param('repository');
         $project = $this->param('project');       
         $profile = 'announcement';
@@ -49,10 +50,12 @@ class ajaxCtrl extends jController {
         return $rep; 
     }
 
-    private function getRepoLastAnnouncmentCloseTimeStamp($dao, $user, $repository){
+    private function getRepoLastAnnouncmentCloseTimeStamp($dao, $user, $repository)
+    {
         $conditions = jDao::createConditions();             
         $conditions->addCondition('user','=', $user);
         $conditions->addCondition('repository','=', $repository);
+        $conditions->addCondition('project', '=', '');
         $conditions->addItemOrder('date_close_msg','desc'); 
         $lastCloseRepoRec = $dao->findBy($conditions, 0, 1);  
         $lastCloseRepo = NULL;
@@ -62,7 +65,8 @@ class ajaxCtrl extends jController {
         return $lastCloseRepo;
     }
 
-    private function getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project){
+    private function getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project)
+    {
         // Get last close timestamp for repo and proj 
         $lastCloseRepoProj = NULL;
         $conditions = jDao::createConditions();
@@ -77,7 +81,8 @@ class ajaxCtrl extends jController {
         return $lastCloseRepoProj;
     }
 
-    private function getLastInfoRepo($dao, $repository, $lastCloseRepo){
+    private function getLastInfoRepo($dao, $repository, $lastCloseRepo)
+    {
         // Get message about repository
         $repoAnnouncement = array();
         $conditions = jDao::createConditions();
@@ -97,7 +102,8 @@ class ajaxCtrl extends jController {
         return $repoAnnouncement;
     }
 
-    private function getLastInfoProject($dao, $repository, $project, $lastCloseRepoProj){
+    private function getLastInfoProject($dao, $repository, $project, $lastCloseRepoProj)
+    {
         // Get specific message about project
         $projectAnnouncement = array();
         $conditions = jDao::createConditions();
@@ -122,7 +128,8 @@ class ajaxCtrl extends jController {
      * Keep the messages published after the last close of the user,
      * and the permanent ones, displayed at each page load even when closed
      */
-    private function addNotClosedCondition($conditions, $lastClose){
+    private function addNotClosedCondition($conditions, $lastClose)
+    {
         if (is_null($lastClose)) {
             return;
         }
@@ -138,7 +145,8 @@ class ajaxCtrl extends jController {
         the timestamp is recorded and will not be 
         display again until new message
     *** */
-    public function setCloseInfo(){
+    public function setCloseInfo()
+    {
         $rep = $this->getResponse('json');
 
         $user = $this->getUserLogin();

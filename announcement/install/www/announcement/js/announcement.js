@@ -22,11 +22,13 @@ lizMap.events.on({
                 // The project is sent only if its message was in the closed block,
                 // otherwise the close is recorded for the repository message
                 const recordClose = function (closedMessages) {
-                    const params = {...repoProjectParams};
-                    if (!closedMessages.some(m => m.scope === 'project')) {
-                        params.project = '';
-                    }
-                    $.get(announcementConfig.urlSetCloseInfo, params);
+                    closedMessages.forEach(m => {
+                        const params = {...repoProjectParams};
+                        if (m.scope === 'repo') {
+                            params.project = '';
+                        }
+                        $.get(announcementConfig.urlSetCloseInfo, params);
+                    });
                 };
 
                 const contentOf = list => list.map(m => m.content).join('<hr>');
