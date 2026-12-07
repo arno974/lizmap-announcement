@@ -11,5 +11,6 @@
         <property name="content" fieldname="content" datatype="text"/>
         <property name="permanent" fieldname="permanent" datatype="boolean"/>
         <property name="display_type" fieldname="display_type" datatype="text"/>
+        <property name="target" fieldname="target" datatype="string"/>
     </record>
 </dao>

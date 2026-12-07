@@ -9,5 +9,6 @@
         <property name="repository" fieldname="repository" datatype="string"/>
         <property name="project" fieldname="project" datatype="string"/>
         <property name="date_close_msg" fieldname="date_close_msg" datatype="datetime" insertpattern="now()"/>
+        <property name="target" fieldname="target" datatype="string"/>
     </record>
 </dao>
