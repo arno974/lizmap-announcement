@@ -3,10 +3,11 @@
     // holding the id of the last closed message
     const STORAGE_PREFIX = 'lizmap-announcement:closed:';
 
-    // Values given by the listener, in the #lizmap-vars JSON script
+    // Values given by the listener, in the #lizmap-vars JSON script,
+    // or as a global variable when the response has no addJsVariables()
     function getConfig() {
         const vars = document.getElementById('lizmap-vars');
-        return vars ? JSON.parse(vars.textContent).announcementConfig : undefined;
+        return (vars && JSON.parse(vars.textContent).announcementConfig) || window.announcementConfig;
     }
 
     function closeKey(message) {
@@ -120,8 +121,23 @@
         });
     }
 
+    // Landing page: in the page flow, above the landing page content of the Lizmap configuration
+    function showLandingMessages(config) {
+        $(function () {
+            $.get(config.urlGetLandingInfo, function (data) {
+                const messages = 'landing' in data ? [data.landing] : [];
+                showMessages(config, notClosed(config, messages), alert => {
+                    alert.addClass('lizmap-announcement-landing');
+                    $('#search').after(alert);
+                });
+            }, 'json');
+        });
+    }
+
     const config = getConfig();
     if (config && config.page === 'map') {
         showMapMessages(config);
+    } else if (config && config.page === 'landing') {
+        showLandingMessages(config);
     }
 })();

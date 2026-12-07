@@ -5,3 +5,10 @@
     width: 30%;
     z-index:1000;
 }
+
+/* Landing page: in the page flow, above the landing page content */
+#lizmap-announcement-alert.lizmap-announcement-landing {
+    position: static;
+    width: auto;
+    margin-top: 10px;
+}

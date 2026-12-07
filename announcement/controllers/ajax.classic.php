@@ -58,6 +58,21 @@ class ajaxCtrl extends jController {
         return $rep;
     }
 
+    /* ***
+        Get the last announcement of the landing page.
+        The landing page is public: no repository right is checked
+    *** */
+    public function getLandingInfo()
+    {
+        $rep = $this->getResponse('json');
+        $rep->data = array();
+        $message = $this->findLastNotClosedMessage('landing', null, null);
+        if (count($message) > 0) {
+            $rep->data = array('landing' => $message);
+        }
+        return $rep;
+    }
+
     /**
      * Last message of a target and scope, unless the connected user closed it
      *
