@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.0 - Unreleased
+
+### Added
+
+- A message can target all the maps: it is displayed on every map, before the repository
+  and project messages.
+- A message can target the landing page: it is displayed above the landing page content,
+  which is not changed, through the `mainviewGetMaps` event (no configuration change).
+- The close of an anonymous user is kept in the browser (`localStorage`), on the maps and
+  on the landing page.
+
+### Changed
+
+- The messages and closes have a `target` column (`repository`, `all_maps`, `landing`).
+  An upgrader adds it, with `repository` for the existing rows.
+- Admin: the field *Display on* chooses the target; the repository and project lists only
+  apply to a repository message.
+
+### Upgrade
+
+See "Upgrade from version 0.3" in the README.
+
 ## 0.3.0 - 2026-12-07
 
 First release for Lizmap Web Client 3.8 to 3.11 (Jelix 1.8). For Lizmap with Jelix 1.6,
