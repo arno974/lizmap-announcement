@@ -128,7 +128,13 @@
                 const messages = 'landing' in data ? [data.landing] : [];
                 showMessages(config, notClosed(config, messages), alert => {
                     alert.addClass('lizmap-announcement-landing');
-                    $('#search').after(alert);
+                    // A theme may have no search field: then at the top of the content
+                    const search = $('#search');
+                    if (search.length) {
+                        search.after(alert);
+                    } else {
+                        $('#content').prepend(alert);
+                    }
                 });
             }, 'json');
         });
