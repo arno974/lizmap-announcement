@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.3.0 - 2026-12-07
+
+First release for Lizmap Web Client 3.8 to 3.11 (Jelix 1.8). For Lizmap with Jelix 1.6,
+use the commit `1e2e509`.
+
+### Changed
+
+- Migrate the modules to Lizmap 3.8 - 3.11: Jelix 1.8 configurators and installers,
+  `announcement` database profile in `var/db/announcement.db`, assets loaded with `defer` (#2).
+- Use the original datasource classes of Lizmap for the repository and project lists (#1, #5).
+- A message or a close without project is stored with a NULL project instead of an empty
+  string. An upgrader converts the existing data (#11).
+- Admin: remove dead code, highlight the menu item, save the form with `saveToDao` (#10).
+
+### Fixed
+
+- Display of the messages on the map: no more empty alert, the modal close is recorded,
+  at most one alert and one modal (#3).
+- The project list of the admin form follows the selected repository (#5).
+- A closed project message no longer hides the repository message (#9).
+- The alert is displayed below the Lizmap header (#8).
+- Typos and wording in the locales (#6).
+
+### Security
+
+- The user is taken from the Lizmap session instead of a request parameter, and the
+  messages are only returned for the repositories the user can view (#7).
+- The admin ajax actions require the admin rights, the deletions are sent in POST with
+  the form token (#4).
+
+### Upgrade
+
+See "Upgrade from version 0.2" in the README.

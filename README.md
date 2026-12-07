@@ -27,6 +27,8 @@ The repository contains two Jelix modules:
 * `announcementAdmin`: the administration of the messages and the database,
 * `announcement`: the display of the messages on the maps. It requires `announcementAdmin`.
 
+The changes of each version are listed in the [CHANGELOG](CHANGELOG.md).
+
 ## Installation
 
 The modules are installed with [Composer](https://getcomposer.org), in `lizmap/my-packages`.
@@ -36,7 +38,7 @@ The package is not published on Packagist, so declare the GitHub repository firs
 cd lizmap/my-packages
 cp -n composer.json.dist composer.json
 composer config repositories.announcement vcs https://github.com/arno974/lizmap-announcement
-composer require "arno974/lizmap-announcement:@dev"
+composer require "arno974/lizmap-announcement:^0.3"
 ```
 
 Then configure and install the modules, from the `lizmap` directory:
@@ -67,6 +69,22 @@ with a SQLite database stored in `lizmap/var/db/announcement.db`. The installer 
 
 An `announcement` profile declared before the configuration is kept. Only a SQLite script is provided for now.
 
+### Upgrade from version 0.2
+
+From the `lizmap` directory:
+
+```bash
+composer update --working-dir=my-packages arno974/lizmap-announcement
+php install/configurator.php -f announcement
+php install/installer.php
+install/clean_vartmp.sh
+install/set_rights.sh
+```
+
+* `configurator.php -f` copies again the JavaScript and CSS files of the maps to `lizmap/www/announcement/`.
+* `installer.php` runs the upgrader of `announcementAdmin`: the messages and closes of a whole
+  repository, stored with an empty project, are now stored with a NULL project.
+
 ### Upgrade from version 0.1
 
 The previous installer copied the SQLite database to `lizmap/var/config/db`.
@@ -79,7 +97,8 @@ The previous installer copied the SQLite database to `lizmap/var/config/db`.
 In the administration, the menu *User Announcements > Announcements management* gives a form
 to add a message, and the list of the messages.
 
-* A message is displayed on the maps of its repository, or only on the map of its project.
+* A message is displayed on the maps of its repository when the project is left empty,
+  or only on the map of its project.
   On a map, the last message of the repository and the last message of the project are displayed.
 * Once closed by a connected user, a message is not displayed again to this user,
   until a new message is published.
