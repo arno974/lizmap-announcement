@@ -19,8 +19,8 @@ lizMap.events.on({
                 const alerts = messages.filter(m => m.type === 'alert');
                 const modals = messages.filter(m => m.type === 'modal');
 
-                // The project is sent only if its message was in the closed block,
-                // otherwise the close is recorded for the repository message
+                // One close per closed message: the repository message is recorded
+                // with an empty project, the project message with its project
                 const recordClose = function (closedMessages) {
                     closedMessages.forEach(m => {
                         const params = {...repoProjectParams};
