@@ -129,8 +129,22 @@ Lizmap has no event to add a script to the landing page. The `announcement` modu
 `mainviewGetMaps`, notified while the landing page builds its project list, and only acts for the
 `view~default:index` action. No configuration change is needed.
 
-This relies on Lizmap internals: after each Lizmap upgrade, check that a landing page message is
-still displayed on `index.php`.
+This relies on Lizmap internals: after each Lizmap upgrade, run the manual checks below.
+
+### Manual checks after a Lizmap upgrade
+
+The repository has no automated tests. After an upgrade of Lizmap or of this module, check:
+
+1. A landing page message is displayed on `index.php` and on `index.php?repository=<key>`,
+   above the landing page content, and the landing page content is unchanged.
+2. Nothing is added to the project list of the map (`index.php/view/lizAjax?repository=<key>`
+   contains no `announcement`).
+3. An all maps message is displayed on the maps of two different repositories, before the
+   repository message.
+4. Anonymous user: a closed message stays closed after a reload, and a new message is displayed.
+5. Connected user: a close adds a row in `announcement_user_close` with its target, and the
+   message stays closed after a reload.
+6. A permanent message is displayed again at each page load, even after it was closed.
 
 ## Development
 
