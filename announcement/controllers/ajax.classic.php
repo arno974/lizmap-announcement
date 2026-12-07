@@ -16,7 +16,11 @@ class ajaxCtrl extends jController {
     public function getLastInfo()
     {
         $repository = $this->param('repository');
-        $project = $this->param('project');       
+        $project = $this->param('project');
+        // An empty project means no project: only the repository message is looked for
+        if ($project === '') {
+            $project = null;
+        }
         $profile = 'announcement';
         
         $rep = $this->getResponse('json');
@@ -32,13 +36,18 @@ class ajaxCtrl extends jController {
         if ($user !== null) {  
             $dao = jDao::get('announcementAdmin~announcementClose', $profile);
             $lastCloseRepo = $this->getRepoLastAnnouncmentCloseTimeStamp($dao, $user, $repository);
-            $lastCloseRepoProj = $this->getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project);
+            if ($project !== null) {
+                $lastCloseRepoProj = $this->getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project);
+            }
         }
                
         $dao = jDao::get('announcementAdmin~announcementDetails', $profile);    
         $lastInfo = array(); 
         $lastInfoRepo = $this->getLastInfoRepo($dao, $repository, $lastCloseRepo);        
-        $lastInfoProject = $this->getLastInfoProject($dao, $repository, $project, $lastCloseRepoProj);
+        $lastInfoProject = array();
+        if ($project !== null) {
+            $lastInfoProject = $this->getLastInfoProject($dao, $repository, $project, $lastCloseRepoProj);
+        }
         if(count($lastInfoRepo)>0){
             $lastInfo['repo'] = $lastInfoRepo;            
         }
@@ -55,7 +64,9 @@ class ajaxCtrl extends jController {
         $conditions = jDao::createConditions();             
         $conditions->addCondition('user','=', $user);
         $conditions->addCondition('repository','=', $repository);
-        $conditions->addCondition('project', '=', '');
+        // Only the closes of repository messages (NULL project, generated as IS NULL):
+        // a closed project message must not hide the repository message
+        $conditions->addCondition('project', '=', null);
         $conditions->addItemOrder('date_close_msg','desc'); 
         $lastCloseRepoRec = $dao->findBy($conditions, 0, 1);  
         $lastCloseRepo = NULL;
@@ -87,7 +98,8 @@ class ajaxCtrl extends jController {
         $repoAnnouncement = array();
         $conditions = jDao::createConditions();
         $conditions->addCondition('repository','=', $repository);    
-        $conditions->addCondition('project','=', '');      
+        // Repository message: no project (generated as IS NULL)
+        $conditions->addCondition('project', '=', null);
         $this->addNotClosedCondition($conditions, $lastCloseRepo);
         $conditions->addItemOrder('timestamp','desc');
         $lastInfoRepoRec = $dao->findBy($conditions, 0, 1);               
@@ -160,7 +172,9 @@ class ajaxCtrl extends jController {
         $record = jDao::createRecord('announcementAdmin~announcementClose', $profile);
         $record->user = $user;
         $record->repository = $this->param('repository');
-        $record->project = $this->param('project');
+        // The JS sends an empty project for the repository message: stored as NULL
+        $project = $this->param('project');
+        $record->project = ($project === '' || $project === null) ? null : $project;
         $dao->insert($record); 
         
         $rep->data = array('result' => 'closed');

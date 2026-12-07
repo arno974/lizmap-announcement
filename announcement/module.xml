@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module xmlns="http://jelix.org/ns/module/1.0">
     <info id="announcement@geolab.re" name="announcement" createdate="2021-07-09">
-        <version date="2026-10-16">0.2.0</version>
+        <version date="2026-12-07">0.3.0</version>
         <label lang="en_US">announcement</label>
         <description lang="en_US">Display the administrator messages to the users of Lizmap maps</description>
         <license URL="https://spdx.org/licenses/GPL-3.0-or-later.html">GNU GPLv3</license>
@@ -12,6 +12,6 @@
     </info>
     <dependencies>
         <module name="lizmap" minversion="3.8.0" maxversion="3.11.*"/>
-        <module name="announcementAdmin" minversion="0.2.0"/>
+        <module name="announcementAdmin" minversion="0.3.0"/>
     </dependencies>
 </module>
