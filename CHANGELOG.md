@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.0 - 2026-12-07
+
+### Added
+
+- The messages can be stored in PostgreSQL: declare the `announcement` profile with the `pgsql`
+  driver, the installer creates the tables (`install.pgsql.sql`), in the schema given by the
+  `search_path` of the profile.
+- `php console.php announcement:migrate-from-sqlite` copies the messages and closes from the
+  SQLite database to PostgreSQL, in one transaction, with their ids and dates. It accepts a SQLite
+  database of any previous version, and warns when the two databases do not have the same local time.
+
+### Changed
+
+- The upgraders of 0.3.0 and 0.4.0 only change a SQLite database. A 0.5.0 upgrader creates the
+  PostgreSQL tables when the profile was moved before the upgrade.
+- The `permanent` value of the messages is sent as 0 or 1 to the browser, whatever the database:
+  PostgreSQL returns `t` / `f`, which the map and the admin list did not read.
+
+### Upgrade
+
+See "Upgrade from version 0.4" and "Move the messages from SQLite to PostgreSQL" in the README.
+
 ## 0.4.0 - 2026-12-07
 
 ### Added
