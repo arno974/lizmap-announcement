@@ -1,22 +1,22 @@
 # Changelog
 
-## 0.4.0 - Unreleased
+## 0.4.0 - 2026-12-07
 
 ### Added
 
 - A message can target all the maps: it is displayed on every map, before the repository
-  and project messages.
+  and project messages (#13).
 - A message can target the landing page: it is displayed above the landing page content,
-  which is not changed, through the `mainviewGetMaps` event (no configuration change).
+  which is not changed, through the `mainviewGetMaps` event, with no configuration change (#13).
 - The close of an anonymous user is kept in the browser (`localStorage`), on the maps and
-  on the landing page.
+  on the landing page (#13).
 
 ### Changed
 
 - The messages and closes have a `target` column (`repository`, `all_maps`, `landing`).
-  An upgrader adds it, with `repository` for the existing rows.
+  An upgrader adds it, with `repository` for the existing rows (#13).
 - Admin: the field *Display on* chooses the target; the repository and project lists only
-  apply to a repository message.
+  apply to a repository message (#13).
 
 ### Upgrade
 
