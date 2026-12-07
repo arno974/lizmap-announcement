@@ -19,11 +19,18 @@ class ajaxCtrl extends jController {
         $resp = $this->getResponse('json');              
         $announcementArray = [];
         foreach($announcementList as $announcement) {
+            $repo = $announcement->repository;
+            $proj = $announcement->project;
+            // All maps and landing page messages: the target label in the repository column
+            if ($announcement->target !== 'repository') {
+                $repo = jLocale::get('announcementAdmin~announcementAdmin.form.input.target.'.$announcement->target);
+                $proj = '';
+            }
             $announcementArray[] = array(
-                    'id' => $announcement->id, 
+                    'id' => $announcement->id,
                     'timestamp' => $announcement->timestamp,
-                    'repo' => $announcement->repository,
-                    'proj' => $announcement->project,
+                    'repo' => $repo,
+                    'proj' => $proj,
                     'content' => strip_tags($announcement->content),
                     'permanent' => $announcement->permanent,
                     'display_type' => $announcement->display_type

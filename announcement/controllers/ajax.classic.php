@@ -3,6 +3,13 @@
 class ajaxCtrl extends jController {
 
     /**
+     * Targets of a message: a repository or project message, all the maps, the landing page
+     */
+    private const TARGETS = array('repository', 'all_maps', 'landing');
+
+    private const PROFILE = 'announcement';
+
+    /**
      * Returns the login of the connected user, or null if the user is not connected.
      */
     private function getUserLogin()
@@ -11,7 +18,8 @@ class ajaxCtrl extends jController {
     }
 
     /* ***
-        Get the last announcement for repository and/or project
+        Get the last announcements of a map: all the maps, the repository
+        and, when a project is given, the project
     *** */
     public function getLastInfo()
     {
@@ -21,8 +29,7 @@ class ajaxCtrl extends jController {
         if ($project === '') {
             $project = null;
         }
-        $profile = 'announcement';
-        
+
         $rep = $this->getResponse('json');
         $rep->data = array();
         // No message for a repository the user cannot view
@@ -30,110 +37,111 @@ class ajaxCtrl extends jController {
             return $rep;
         }
 
-        $lastCloseRepo = null;     
-        $lastCloseRepoProj = null;
-        $user = $this->getUserLogin();
-        if ($user !== null) {  
-            $dao = jDao::get('announcementAdmin~announcementClose', $profile);
-            $lastCloseRepo = $this->getRepoLastAnnouncmentCloseTimeStamp($dao, $user, $repository);
-            if ($project !== null) {
-                $lastCloseRepoProj = $this->getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project);
+        // From the most general to the most specific: the display order of the map
+        $scopes = array(
+            'all' => array('all_maps', null, null),
+            'repo' => array('repository', $repository, null),
+        );
+        if ($project !== null) {
+            $scopes['project'] = array('repository', $repository, $project);
+        }
+
+        $lastInfo = array();
+        foreach ($scopes as $key => list($target, $scopeRepository, $scopeProject)) {
+            $message = $this->findLastNotClosedMessage($target, $scopeRepository, $scopeProject);
+            if (count($message) > 0) {
+                $lastInfo[$key] = $message;
             }
         }
-               
-        $dao = jDao::get('announcementAdmin~announcementDetails', $profile);    
-        $lastInfo = array(); 
-        $lastInfoRepo = $this->getLastInfoRepo($dao, $repository, $lastCloseRepo);        
-        $lastInfoProject = array();
-        if ($project !== null) {
-            $lastInfoProject = $this->getLastInfoProject($dao, $repository, $project, $lastCloseRepoProj);
-        }
-        if(count($lastInfoRepo)>0){
-            $lastInfo['repo'] = $lastInfoRepo;            
-        }
-        if(count($lastInfoProject)>0){
-            $lastInfo['project'] = $lastInfoProject;            
-        }        
 
         $rep->data = $lastInfo;
-        return $rep; 
+        return $rep;
     }
 
-    private function getRepoLastAnnouncmentCloseTimeStamp($dao, $user, $repository)
+    /* ***
+        Get the last announcement of the landing page.
+        The landing page is public: no repository right is checked
+    *** */
+    public function getLandingInfo()
     {
-        $conditions = jDao::createConditions();             
-        $conditions->addCondition('user','=', $user);
-        $conditions->addCondition('repository','=', $repository);
-        // Only the closes of repository messages (NULL project, generated as IS NULL):
-        // a closed project message must not hide the repository message
-        $conditions->addCondition('project', '=', null);
-        $conditions->addItemOrder('date_close_msg','desc'); 
-        $lastCloseRepoRec = $dao->findBy($conditions, 0, 1);  
-        $lastCloseRepo = NULL;
-        foreach ($lastCloseRepoRec as $row) {            
-            $lastCloseRepo = $row->date_close_msg;
-        }  
-        return $lastCloseRepo;
+        $rep = $this->getResponse('json');
+        $rep->data = array();
+        $message = $this->findLastNotClosedMessage('landing', null, null);
+        if (count($message) > 0) {
+            $rep->data = array('landing' => $message);
+        }
+        return $rep;
     }
 
-    private function getProjectLastAnnouncmentCloseTimeStamp($dao, $user, $repository, $project)
+    /**
+     * Last message of a target and scope, unless the connected user closed it
+     *
+     * @return array the message, or an empty array
+     */
+    private function findLastNotClosedMessage($target, $repository, $project)
     {
-        // Get last close timestamp for repo and proj 
-        $lastCloseRepoProj = NULL;
+        $lastClose = null;
+        $user = $this->getUserLogin();
+        if ($user !== null) {
+            $closeDao = jDao::get('announcementAdmin~announcementClose', self::PROFILE);
+            $lastClose = $this->findLastClose($closeDao, $user, $target, $repository, $project);
+        }
+        $dao = jDao::get('announcementAdmin~announcementDetails', self::PROFILE);
+
+        return $this->findLastMessage($dao, $target, $repository, $project, $lastClose);
+    }
+
+    /**
+     * Date of the last close of a target and scope by the user.
+     * A NULL repository or project is generated as IS NULL: a closed project
+     * message does not hide the repository message.
+     *
+     * @return null|string
+     */
+    private function findLastClose($dao, $user, $target, $repository, $project)
+    {
         $conditions = jDao::createConditions();
-        $conditions->addCondition('user','=', $user);   
-        $conditions->addCondition('repository','=', $repository); 
+        $conditions->addCondition('user', '=', $user);
+        $conditions->addCondition('target', '=', $target);
+        $conditions->addCondition('repository', '=', $repository);
         $conditions->addCondition('project', '=', $project);
-        $conditions->addItemOrder('date_close_msg','desc'); 
-        $lastCloseRepoRec = $dao->findBy($conditions, 0, 1);             
-        foreach ($lastCloseRepoRec as $row) {            
-            $lastCloseRepoProj = $row->date_close_msg;
-        } 
-        return $lastCloseRepoProj;
+        $conditions->addItemOrder('date_close_msg', 'desc');
+        $lastClose = null;
+        foreach ($dao->findBy($conditions, 0, 1) as $row) {
+            $lastClose = $row->date_close_msg;
+        }
+
+        return $lastClose;
     }
 
-    private function getLastInfoRepo($dao, $repository, $lastCloseRepo)
+    /**
+     * Last message of a target and scope, published after $lastClose or permanent
+     *
+     * @return array the message, or an empty array
+     */
+    private function findLastMessage($dao, $target, $repository, $project, $lastClose)
     {
-        // Get message about repository
-        $repoAnnouncement = array();
         $conditions = jDao::createConditions();
-        $conditions->addCondition('repository','=', $repository);    
-        // Repository message: no project (generated as IS NULL)
-        $conditions->addCondition('project', '=', null);
-        $this->addNotClosedCondition($conditions, $lastCloseRepo);
-        $conditions->addItemOrder('timestamp','desc');
-        $lastInfoRepoRec = $dao->findBy($conditions, 0, 1);               
-        foreach ($lastInfoRepoRec as $row) {            
-            $repoAnnouncement['id'] = $row->id;
-            $repoAnnouncement['repository'] = $row->repository;
-            $repoAnnouncement['content'] = $row->content; 
-            $repoAnnouncement['timestamp'] = $row->timestamp;
-            $repoAnnouncement['display_type'] = $row->display_type;
-            $repoAnnouncement['permanent'] = $row->permanent;
+        $conditions->addCondition('target', '=', $target);
+        $conditions->addCondition('repository', '=', $repository);
+        $conditions->addCondition('project', '=', $project);
+        $this->addNotClosedCondition($conditions, $lastClose);
+        $conditions->addItemOrder('timestamp', 'desc');
+        $message = array();
+        foreach ($dao->findBy($conditions, 0, 1) as $row) {
+            $message = array(
+                'id' => $row->id,
+                'target' => $row->target,
+                'repository' => $row->repository,
+                'project' => $row->project,
+                'content' => $row->content,
+                'timestamp' => $row->timestamp,
+                'display_type' => $row->display_type,
+                'permanent' => $row->permanent,
+            );
         }
-        return $repoAnnouncement;
-    }
 
-    private function getLastInfoProject($dao, $repository, $project, $lastCloseRepoProj)
-    {
-        // Get specific message about project
-        $projectAnnouncement = array();
-        $conditions = jDao::createConditions();
-        $conditions->addCondition('repository','=', $repository);        
-        $conditions->addCondition('project','=', $project);
-        $this->addNotClosedCondition($conditions, $lastCloseRepoProj);
-        $conditions->addItemOrder('timestamp','desc');
-        $lastInfoProjectRec = $dao->findBy($conditions, 0, 1);
-        foreach ($lastInfoProjectRec as $row) {
-            $projectAnnouncement['id'] = $row->id;
-            $projectAnnouncement['repository'] = $row->repository;
-            $projectAnnouncement['project'] = $row->project;
-            $projectAnnouncement['content'] = $row->content;
-            $projectAnnouncement['timestamp'] = $row->timestamp;
-            $projectAnnouncement['display_type'] = $row->display_type;
-            $projectAnnouncement['permanent'] = $row->permanent;
-        }
-        return $projectAnnouncement;
+        return $message;
     }
 
     /**
@@ -150,11 +158,11 @@ class ajaxCtrl extends jController {
         $conditions->addCondition('permanent', '=', 1);
         $conditions->endGroup();
     }
-   
+
 
     /* ***
-        When the user close the announcement 
-        the timestamp is recorded and will not be 
+        When the user close the announcement
+        the timestamp is recorded and will not be
         display again until new message
     *** */
     public function setCloseInfo()
@@ -167,18 +175,31 @@ class ajaxCtrl extends jController {
             return $rep;
         }
 
-        $profile = 'announcement';
-        $dao = jDao::get('announcementAdmin~announcementClose', $profile);
-        $record = jDao::createRecord('announcementAdmin~announcementClose', $profile);
+        // No target: a JS older than 0.4.0 still in the browser cache, closing a repository or project message
+        $target = $this->param('target');
+        if ($target === null || $target === '') {
+            $target = 'repository';
+        }
+        if (!in_array($target, self::TARGETS, true)) {
+            $rep->data = array('result' => 'invalid');
+            return $rep;
+        }
+
+        $dao = jDao::get('announcementAdmin~announcementClose', self::PROFILE);
+        $record = jDao::createRecord('announcementAdmin~announcementClose', self::PROFILE);
         $record->user = $user;
-        $record->repository = $this->param('repository');
-        // The JS sends an empty project for the repository message: stored as NULL
-        $project = $this->param('project');
-        $record->project = ($project === '' || $project === null) ? null : $project;
-        $dao->insert($record); 
-        
+        $record->target = $target;
+        $record->repository = null;
+        $record->project = null;
+        if ($target === 'repository') {
+            $record->repository = $this->param('repository');
+            // The JS sends an empty project for the repository message: stored as NULL
+            $project = $this->param('project');
+            $record->project = ($project === '' || $project === null) ? null : $project;
+        }
+        $dao->insert($record);
+
         $rep->data = array('result' => 'closed');
         return $rep;
-        
     }
 }
