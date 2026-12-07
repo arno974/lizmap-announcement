@@ -14,17 +14,29 @@
             <item value="alert" locale="announcementAdmin~announcementAdmin.form.input.display_type.value_alert" />
         </radiobuttons>
 
-        <menulist ref="repository" required="true">
-            <label locale="announcementAdmin~announcementAdmin.form.input.repository"/>
-            <datasource class="admin~listRepositoryDatasource" /> 
-        </menulist>
+        <choice ref="target" required="true" selectedvalue="repository">
+            <label locale="announcementAdmin~announcementAdmin.form.input.target.label"/>
+            <item value="repository">
+                <label locale="announcementAdmin~announcementAdmin.form.input.target.repository"/>
+                <menulist ref="repository" required="true">
+                    <label locale="announcementAdmin~announcementAdmin.form.input.repository"/>
+                    <datasource class="admin~listRepositoryDatasource" /> 
+                </menulist>
 
-        <menulist ref="project">
-            <label locale="announcementAdmin~announcementAdmin.form.input.project"/>
-            <datasource class="admin~listProjectDatasource"
-                criteriafrom="repository"
-                labelproperty="cvalue" valueproperty="ckey" />
-        </menulist>
+                <menulist ref="project">
+                    <label locale="announcementAdmin~announcementAdmin.form.input.project"/>
+                    <datasource class="admin~listProjectDatasource"
+                        criteriafrom="repository"
+                        labelproperty="cvalue" valueproperty="ckey" />
+                </menulist>
+            </item>
+            <item value="all_maps">
+                <label locale="announcementAdmin~announcementAdmin.form.input.target.all_maps"/>
+            </item>
+            <item value="landing">
+                <label locale="announcementAdmin~announcementAdmin.form.input.target.landing"/>
+            </item>
+        </choice>
 
         <htmleditor ref="content" config="default">
             <label locale="announcementAdmin~announcementAdmin.form.input.message" />

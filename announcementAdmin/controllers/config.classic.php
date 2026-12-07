@@ -112,6 +112,13 @@ class configCtrl extends jController {
             return $rep;
         }
 
+        // All maps and landing page messages have no repository nor project.
+        // The choice keeps the values of its other items: empty them, stored as NULL
+        if ($form->getData('target') !== 'repository') {
+            $form->setData('repository', '');
+            $form->setData('project', '');
+        }
+
         // Insert: the form refs have the same names as the DAO properties,
         // the timestamp is filled by the DAO insertpattern
         $form->saveToDao('announcementAdmin~announcementDetails', null, 'announcement');
