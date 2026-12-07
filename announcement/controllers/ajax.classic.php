@@ -137,11 +137,20 @@ class ajaxCtrl extends jController {
                 'content' => $row->content,
                 'timestamp' => $row->timestamp,
                 'display_type' => $row->display_type,
-                'permanent' => $row->permanent,
+                'permanent' => self::toInt($row->permanent),
             );
         }
 
         return $message;
+    }
+
+    /**
+     * A boolean read from the database as 0 or 1: SQLite gives '0' / '1',
+     * PostgreSQL gives 'f' / 't', which the JS would not read as numbers
+     */
+    private static function toInt($value)
+    {
+        return in_array(strtolower((string) $value), array('1', 't', 'true', 'on'), true) ? 1 : 0;
     }
 
     /**
