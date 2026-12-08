@@ -16,7 +16,8 @@ $( document ).ready(function() {
         "ajax": settings.urlGetMessages,
         language: DatatablesTranslations,
         dom: 'Bfrtip', 
-        autoWidth: false,   
+        autoWidth: false,
+        order: [[0, 'desc']],
         buttons: [{
             text: settings.labelTruncate,
             action: function ( e, dt, node, config ) {

@@ -39,6 +39,7 @@ See "Upgrade from version 0.4" and "Move the messages from SQLite to PostgreSQL"
   An upgrader adds it, with `repository` for the existing rows (#13).
 - Admin: the field *Display on* chooses the target; the repository and project lists only
   apply to a repository message (#13).
+- Admin: the list of the messages shows the newest first.
 
 ### Upgrade
 
