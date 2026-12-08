@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- Installation: run the installer and the console as the web server user, fix the rights of the
+  temp directory, check the installed version.
+- PostgreSQL: the migration command also switches a new install without any message to PostgreSQL,
+  the installer does not create the tables again; check the tables with `psql`.
+
 ## 0.5.1 - 2026-12-08
 
 ### Security

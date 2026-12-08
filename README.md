@@ -51,6 +51,15 @@ install/clean_vartmp.sh
 install/set_rights.sh
 ```
 
+Run `installer.php`, and `console.php` below, as the user of the web server, for example
+`sudo -u www-data php install/installer.php`: the files they create in `temp` and `var` must belong
+to it. If the installer says that the content of the temp directory cannot be removed, run
+`install/clean_vartmp.sh` then `install/set_rights.sh` with `sudo`: they give these directories
+back to the web server user.
+
+To check the installation, `grep -n announcement var/config/installer.ini.php` must give the version
+of both modules.
+
 Check that the administration module is declared on the `admin` entry point, in
 `lizmap/var/config/localurls.xml`. Otherwise its page is displayed without the administration menu:
 
@@ -100,6 +109,10 @@ profile. The migration command below warns when the two databases do not have th
 
 ### Move the messages from SQLite to PostgreSQL
 
+This also applies to a new install left on SQLite, even without any message: the command creates the
+schema and the tables, and copies nothing. Running `installer.php` again does not create them, since
+the modules are already installed at their version.
+
 Upgrade the module to 0.5 first (see below). Then, from the `lizmap` directory:
 
 1. Declare the `announcement` profile with the `pgsql` driver in `var/config/profiles.ini.php`,
@@ -116,6 +129,14 @@ Upgrade the module to 0.5 first (see below). Then, from the `lizmap` directory:
    empties them first. `--sqlite-file=<path>` copies another SQLite file than `var:db/announcement.db`,
    for example the file of version 0.1 (see below).
 3. Clear the cache: `install/clean_vartmp.sh`.
+4. Check the tables in PostgreSQL, with the user and the schema of the profile:
+
+   ```bash
+   psql -h localhost -U lizmap -d lizmap -c '\dt announcement.*'
+   ```
+
+   The `announcement_details` and `announcement_user_close` tables must be listed. Then publish a
+   test message in the administration and check that it is displayed on a map.
 
 The SQLite database of any version (0.1 to 0.4) can be copied: the empty projects become NULL and
 the missing target becomes `repository`, as the upgraders do.
