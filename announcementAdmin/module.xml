@@ -13,7 +13,4 @@
     <dependencies>
         <module name="lizmap" minversion="3.8.0" maxversion="3.11.*"/>
     </dependencies>
-    <autoload>
-        <namespacePathMap name="AnnouncementAdmin" dir="lib"/>
-    </autoload>
 </module>

@@ -82,42 +82,29 @@ user=lizmap
 password=***
 ; optional: a dedicated schema, created beforehand by the owner of the database
 search_path=announcement,public
-; optional: see "Time zone" below
-;pg_options="-c timezone=Indian/Reunion"
 ```
 
 The PostgreSQL user needs the right to create tables in the schema, then to read and write them.
 
-#### Time zone
+The dates are stored in the local time of the database. If the admin list shows another time than
+the local time, add `pg_options="-c timezone=<your zone>"` to the profile, for example
+`pg_options="-c timezone=Indian/Reunion"` (check the server with `SHOW timezone;`).
 
-The dates are stored without time zone, in the local time of the database: the time zone of the
-system for SQLite, the `timezone` setting of the server for PostgreSQL (`SHOW timezone;`).
-If PostgreSQL is not in the local time of Lizmap, add `pg_options="-c timezone=<your zone>"` to the
-profile. The migration command below warns when the two databases do not have the same local time.
+### Switch an existing installation to PostgreSQL
 
-### Move the messages from SQLite to PostgreSQL
+The messages of the SQLite database are not copied: the PostgreSQL tables start empty.
+The SQLite file is not changed, restore the previous profile to go back to it.
 
-Upgrade the module to 0.5 first (see below). Then, from the `lizmap` directory:
+* **When upgrading from 0.4**: declare the PostgreSQL profile first, then follow
+  "Upgrade from version 0.4": the installer creates the tables.
+* **Already in 0.5**: the installer does not run again, create the tables from the `lizmap` directory
+  (`PGOPTIONS` is only needed for a dedicated schema):
 
-1. Create the database or the schema, and declare the `announcement` profile with the `pgsql`
-   driver in `var/config/profiles.ini.php`, as above. The SQLite file is not changed.
-2. Copy the messages and the closes:
-
-   ```bash
-   php console.php announcement:migrate-from-sqlite
-   ```
-
-   The command creates the tables if needed and copies every row in one transaction, with its id
-   and its dates. Nothing is copied if the PostgreSQL tables already have rows: `--reset-before`
-   empties them first. `--sqlite-file=<path>` copies another SQLite file than `var:db/announcement.db`,
-   for example the file of version 0.1 (see below).
-3. Clear the cache: `install/clean_vartmp.sh`.
-
-The SQLite database of any version (0.1 to 0.4) can be copied: the empty projects become NULL and
-the missing target becomes `repository`, as the upgraders do.
-
-To go back to SQLite, restore the previous profile: the SQLite file still has the messages
-published before the migration.
+  ```bash
+  PGOPTIONS="-c search_path=announcement,public" psql -h localhost -U lizmap -d lizmap \
+      -f my-packages/vendor/arno974/lizmap-announcement/announcementAdmin/install/sql/install.pgsql.sql
+  install/clean_vartmp.sh
+  ```
 
 ### Upgrade from version 0.4
 
@@ -130,8 +117,7 @@ install/clean_vartmp.sh
 install/set_rights.sh
 ```
 
-Nothing changes in a SQLite database. If the profile was already moved to PostgreSQL, the installer
-creates the empty tables: copy the messages with the migration command above.
+Nothing changes in a SQLite database. With a PostgreSQL profile, the installer creates the tables.
 
 ### Upgrade from version 0.3
 
@@ -209,8 +195,7 @@ The repository has no automated tests. After an upgrade of Lizmap or of this mod
 5. Connected user: a close adds a row in `announcement_user_close` with its target, and the
    message stays closed after a reload.
 6. A permanent message is displayed again at each page load, even after it was closed.
-7. With PostgreSQL: the admin list shows the dates and the permanent column (cross or tick),
-   and a message saved from the admin form gets the next id after the copied ones.
+7. With PostgreSQL: the admin list shows the dates and the permanent column (cross or tick).
 
 ## Development
 
