@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Admin: the list of the messages shows the newest first.
+
 ## 0.5.0 - 2026-12-08
 
 ### Added
