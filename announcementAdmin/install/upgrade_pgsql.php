@@ -25,7 +25,7 @@ use Jelix\Installer\Module\Installer;
 class announcementAdminModuleUpgrader_pgsql extends Installer
 {
     protected $targetVersions = array('0.5.0');
-    protected $date = '2026-12-07';
+    protected $date = '2026-12-08';
 
     public function install(InstallHelpers $helpers)
     {
