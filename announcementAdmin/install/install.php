@@ -15,6 +15,14 @@ class announcementAdminModuleInstaller extends \Jelix\Installer\Module\Installer
     public function install(InstallHelpers $helpers)
     {
         $helpers->database()->useDbProfile('announcement');
+        $cnx = $helpers->database()->dbConnection();
+        if ($cnx->dbms === 'pgsql') {
+            // The module autoload may not be active during the installation
+            if (!class_exists('AnnouncementAdmin\\PgsqlSchema')) {
+                require __DIR__.'/../lib/PgsqlSchema.php';
+            }
+            \AnnouncementAdmin\PgsqlSchema::createFirstSchema($cnx);
+        }
         $helpers->database()->execSQLScript('sql/install');
     }
 }

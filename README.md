@@ -80,13 +80,16 @@ port=5432
 database=lizmap
 user=lizmap
 password=***
-; optional: a dedicated schema, created beforehand by the owner of the database
+; optional: a dedicated schema, created by the installer if it does not exist
 search_path=announcement,public
 ; optional: see "Time zone" below
 ;pg_options="-c timezone=Indian/Reunion"
 ```
 
-The PostgreSQL user needs the right to create tables in the schema, then to read and write them.
+The installer, and the migration command below, create the first schema of the `search_path` when
+it does not exist: no need to connect to the database. The PostgreSQL user then needs the `CREATE`
+right on the database; otherwise, have the schema created beforehand with this user as owner.
+The user also needs the right to create tables in the schema, then to read and write them.
 
 #### Time zone
 
@@ -99,8 +102,8 @@ profile. The migration command below warns when the two databases do not have th
 
 Upgrade the module to 0.5 first (see below). Then, from the `lizmap` directory:
 
-1. Create the database or the schema, and declare the `announcement` profile with the `pgsql`
-   driver in `var/config/profiles.ini.php`, as above. The SQLite file is not changed.
+1. Declare the `announcement` profile with the `pgsql` driver in `var/config/profiles.ini.php`,
+   as above. The database must exist; the schema is created if needed. The SQLite file is not changed.
 2. Copy the messages and the closes:
 
    ```bash

@@ -186,6 +186,7 @@ class MigratorFromSqlite
         $target->beginTransaction();
 
         try {
+            PgsqlSchema::createFirstSchema($target);
             $target->tools()->execSQLScript($file);
             $target->commit();
         } catch (\Exception $e) {

@@ -30,9 +30,15 @@ class announcementAdminModuleUpgrader_pgsql extends Installer
     public function install(InstallHelpers $helpers)
     {
         $helpers->database()->useDbProfile('announcement');
-        if ($helpers->database()->dbConnection()->dbms !== 'pgsql') {
+        $cnx = $helpers->database()->dbConnection();
+        if ($cnx->dbms !== 'pgsql') {
             return;
         }
+        // The module autoload may not be active during the installation
+        if (!class_exists('AnnouncementAdmin\\PgsqlSchema')) {
+            require __DIR__.'/../lib/PgsqlSchema.php';
+        }
+        \AnnouncementAdmin\PgsqlSchema::createFirstSchema($cnx);
         // CREATE TABLE IF NOT EXISTS: existing tables are kept
         $helpers->database()->execSQLScript('sql/install');
     }
