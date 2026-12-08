@@ -38,7 +38,7 @@ The package is not published on Packagist, so declare the GitHub repository firs
 cd lizmap/my-packages
 cp -n composer.json.dist composer.json
 composer config repositories.announcement vcs https://github.com/arno974/lizmap-announcement
-composer require "arno974/lizmap-announcement:^0.4"
+composer require "arno974/lizmap-announcement:^0.5"
 ```
 
 Then configure and install the modules, from the `lizmap` directory:
@@ -64,10 +64,78 @@ If a module was already configured, `configurator.php` does nothing for it unles
 
 ### Database
 
-The configurator declares the `announcement` connection profile in `lizmap/var/config/profiles.ini.php`,
-with a SQLite database stored in `lizmap/var/db/announcement.db`. The installer creates the tables.
+The messages are stored in the database of the `announcement` connection profile, in
+`lizmap/var/config/profiles.ini.php`: SQLite or PostgreSQL.
 
-An `announcement` profile declared before the configuration is kept. Only a SQLite script is provided for now.
+* **SQLite** (default): the configurator declares the profile, with a database stored in
+  `lizmap/var/db/announcement.db`. The installer creates the tables.
+* **PostgreSQL**: declare the profile yourself **before** running the configurator, which keeps an
+  existing profile. The installer creates the tables in the first schema of the `search_path`.
+
+```ini
+[jdb:announcement]
+driver=pgsql
+host=localhost
+port=5432
+database=lizmap
+user=lizmap
+password=***
+; optional: a dedicated schema, created by the installer if it does not exist
+search_path=announcement,public
+; optional: see "Time zone" below
+;pg_options="-c timezone=Indian/Reunion"
+```
+
+The installer, and the migration command below, create the first schema of the `search_path` when
+it does not exist: no need to connect to the database. The PostgreSQL user then needs the `CREATE`
+right on the database; otherwise, have the schema created beforehand with this user as owner.
+The user also needs the right to create tables in the schema, then to read and write them.
+
+#### Time zone
+
+The dates are stored without time zone, in the local time of the database: the time zone of the
+system for SQLite, the `timezone` setting of the server for PostgreSQL (`SHOW timezone;`).
+If PostgreSQL is not in the local time of Lizmap, add `pg_options="-c timezone=<your zone>"` to the
+profile. The migration command below warns when the two databases do not have the same local time.
+
+### Move the messages from SQLite to PostgreSQL
+
+Upgrade the module to 0.5 first (see below). Then, from the `lizmap` directory:
+
+1. Declare the `announcement` profile with the `pgsql` driver in `var/config/profiles.ini.php`,
+   as above. The database must exist; the schema is created if needed. The SQLite file is not changed.
+2. Copy the messages and the closes:
+
+   ```bash
+   php console.php announcement:migrate-from-sqlite
+   ```
+
+   The command creates the tables if needed and copies every row in one transaction, with its id
+   and its dates. Keeping the ids matters: the closes of the anonymous users, kept in their browser,
+   refer to them, and new messages get greater ids. Nothing is copied if the PostgreSQL tables already have rows: `--reset-before`
+   empties them first. `--sqlite-file=<path>` copies another SQLite file than `var:db/announcement.db`,
+   for example the file of version 0.1 (see below).
+3. Clear the cache: `install/clean_vartmp.sh`.
+
+The SQLite database of any version (0.1 to 0.4) can be copied: the empty projects become NULL and
+the missing target becomes `repository`, as the upgraders do.
+
+To go back to SQLite, restore the previous profile: the SQLite file still has the messages
+published before the migration.
+
+### Upgrade from version 0.4
+
+From the `lizmap` directory:
+
+```bash
+composer update --working-dir=my-packages arno974/lizmap-announcement
+php install/installer.php
+install/clean_vartmp.sh
+install/set_rights.sh
+```
+
+Nothing changes in a SQLite database. If the profile was already moved to PostgreSQL, the installer
+creates the empty tables: copy the messages with the migration command above.
 
 ### Upgrade from version 0.3
 
@@ -89,7 +157,7 @@ install/set_rights.sh
 
 ### Upgrade from version 0.2
 
-Follow the upgrade from version 0.3: `installer.php` runs the two upgraders in order.
+Follow the upgrade from version 0.3: `installer.php` runs the upgraders in order.
 The upgrader of 0.3.0 stores with a NULL project the messages and closes of a whole repository,
 which were stored with an empty project.
 
@@ -145,6 +213,8 @@ The repository has no automated tests. After an upgrade of Lizmap or of this mod
 5. Connected user: a close adds a row in `announcement_user_close` with its target, and the
    message stays closed after a reload.
 6. A permanent message is displayed again at each page load, even after it was closed.
+7. With PostgreSQL: the admin list shows the dates and the permanent column (cross or tick),
+   and a message saved from the admin form gets the next id after the copied ones.
 
 ## Development
 

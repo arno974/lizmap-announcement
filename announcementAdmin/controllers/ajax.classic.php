@@ -32,7 +32,8 @@ class ajaxCtrl extends jController {
                     'repo' => $repo,
                     'proj' => $proj,
                     'content' => strip_tags($announcement->content),
-                    'permanent' => $announcement->permanent,
+                    // 0 or 1: PostgreSQL gives 'f' / 't'
+                    'permanent' => in_array(strtolower((string) $announcement->permanent), array('1', 't', 'true', 'on'), true) ? 1 : 0,
                     'display_type' => $announcement->display_type
             );
         }
