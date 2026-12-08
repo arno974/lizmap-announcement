@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module xmlns="http://jelix.org/ns/module/1.0">
     <info id="announcementAdmin@geolab.re" name="announcementAdmin" createdate="2021-07-09">
-        <version date="2026-12-08">0.5.0</version>
+        <version date="2026-12-08">0.5.1</version>
         <label lang="en_US">announcementAdmin</label>
         <description lang="en_US">Lizmap administration of the messages displayed to the users</description>
         <license URL="https://spdx.org/licenses/GPL-3.0-or-later.html">GNU GPLv3</license>
