@@ -15,9 +15,9 @@ use Jelix\Installer\Module\Installer;
  * Since 0.5.0, the announcement profile can be a PostgreSQL database.
  *
  * When the profile was moved to PostgreSQL before upgrading from 0.4.0, the
- * installer does not run install.php again: create the tables here. They start
- * empty: the SQLite messages are not copied. Nothing is done on SQLite, whose
- * tables already exist.
+ * installer does not run install.php again: create the tables here. They are
+ * empty: the messages are copied from SQLite by the announcement:migrate-from-sqlite
+ * command. Nothing is done on SQLite, whose tables already exist.
  *
  * Run when upgrading from a version lower than 0.5.0. The version date in
  * module.xml must be on or after $date, otherwise Jelix skips this upgrader.

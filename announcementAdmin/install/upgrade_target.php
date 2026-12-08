@@ -28,7 +28,7 @@ class announcementAdminModuleUpgrader_target extends Installer
     {
         $helpers->database()->useDbProfile('announcement');
         // Only SQLite existed before 0.5.0: on PostgreSQL, the tables are created
-        // with the current columns by install.php or upgrade_pgsql.php
+        // with the current columns by upgrade_pgsql.php or the migration command
         if ($helpers->database()->dbConnection()->dbms !== 'sqlite') {
             return;
         }

@@ -7,6 +7,9 @@
 - The messages can be stored in PostgreSQL: declare the `announcement` profile with the `pgsql`
   driver, the installer creates the tables (`install.pgsql.sql`), in the schema given by the
   `search_path` of the profile.
+- `php console.php announcement:migrate-from-sqlite` copies the messages and closes from the
+  SQLite database to PostgreSQL, in one transaction, with their ids and dates. It accepts a SQLite
+  database of any previous version, and warns when the two databases do not have the same local time.
 
 ### Changed
 
@@ -17,8 +20,7 @@
 
 ### Upgrade
 
-See "Upgrade from version 0.4" and "Switch an existing installation to PostgreSQL" in the README.
-The SQLite messages are not copied to PostgreSQL.
+See "Upgrade from version 0.4" and "Move the messages from SQLite to PostgreSQL" in the README.
 
 ## 0.4.0 - 2026-12-07
 
