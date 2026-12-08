@@ -63,7 +63,8 @@
                 params.repository = m.repository;
                 params.project = m.project || '';
             }
-            $.get(config.urlSetCloseInfo, params);
+            // Posted: the server refuses a close sent by GET, against CSRF
+            $.post(config.urlSetCloseInfo, params);
         });
     }
 

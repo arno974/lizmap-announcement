@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 - 2026-12-08
+
+### Security
+
+- A project message is only sent to the users who can open the project: `getLastInfo` checked the
+  right on the repository only, and returned the message of a project restricted by its `acl`
+  option to the anonymous users and to the users outside its groups.
+- A close is only accepted when it is posted by the map script (POST with the `X-Requested-With`
+  header): another site could have a connected user close a message by sending them to the
+  `setCloseInfo` URL. A browser still running the script of a previous version, which sends the
+  close by GET, has it refused until the page is reloaded.
 
 ### Changed
 

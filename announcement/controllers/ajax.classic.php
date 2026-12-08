@@ -42,7 +42,8 @@ class ajaxCtrl extends jController {
             'all' => array('all_maps', null, null),
             'repo' => array('repository', $repository, null),
         );
-        if ($project !== null) {
+        // The project message is only for the users who can open the project
+        if ($project !== null && $this->canViewProject($repository, $project)) {
             $scopes['project'] = array('repository', $repository, $project);
         }
 
@@ -56,6 +57,24 @@ class ajaxCtrl extends jController {
 
         $rep->data = $lastInfo;
         return $rep;
+    }
+
+    /**
+     * True when the user can open the project, as for its map: right on the
+     * repository and groups of the acl option of the project. An unknown
+     * project cannot be opened either: the answer is the same for a project
+     * the user cannot see and for a project that does not exist.
+     */
+    private function canViewProject($repository, $project)
+    {
+        try {
+            $lproj = lizmap::getProject($repository.'~'.$project);
+        } catch (\Exception $e) {
+            return false;
+        }
+
+        // getProject() also accepts a key starting with a project name: it must be this project
+        return $lproj !== null && $lproj->getKey() === $project && $lproj->checkAcl();
     }
 
     /* ***
@@ -177,6 +196,15 @@ class ajaxCtrl extends jController {
     public function setCloseInfo()
     {
         $rep = $this->getResponse('json');
+
+        // Against CSRF: a close is posted by announcement.js, with the X-Requested-With
+        // header added by jQuery. A page of another site can neither send this header
+        // without a CORS agreement nor have a link or a redirection do it
+        if (!$this->request->isPostMethod() || !$this->request->isAjax()) {
+            $rep->setHttpStatus('403', 'Forbidden');
+            $rep->data = array('result' => 'forbidden');
+            return $rep;
+        }
 
         $user = $this->getUserLogin();
         if ($user === null) {

@@ -176,7 +176,8 @@ to add a message, and the list of the messages.
 The field *Display on* gives the target of the message:
 
 * **A repository**: the message is displayed on the maps of its repository when the project is left
-  empty, or only on the map of its project.
+  empty, or only on the map of its project. A project message is only sent to the users who can
+  open the project: the groups of its `acl` option (*Restrict to groups* in the Lizmap plugin) apply.
 * **All maps**: the message is displayed on every map, whatever the repository, to the users who can
   view the repository of the map.
 * **Landing page**: the message is displayed on the landing page and on the project list of a
@@ -186,7 +187,9 @@ On a map, the last message of each scope is displayed, from the most general to 
 all maps, then the repository, then the project. Only the last message of each target counts.
 
 * Once closed by a connected user, a message is not displayed again to this user,
-  until a new message is published.
+  until a new message is published. The close is posted by the map script; a close sent by GET,
+  or without the `X-Requested-With` header, is refused, so another site cannot close a message
+  for the user.
 * For anonymous users, the close is kept in the browser (`localStorage`): the message is displayed
   again in another browser, or once the browser data is cleared.
 * A **permanent** message is displayed each time the page is opened, even after it was closed.
@@ -215,6 +218,11 @@ The repository has no automated tests. After an upgrade of Lizmap or of this mod
 6. A permanent message is displayed again at each page load, even after it was closed.
 7. With PostgreSQL: the admin list shows the dates and the permanent column (cross or tick),
    and a message saved from the admin form gets the next id after the copied ones.
+8. A project message is not returned to a user outside the groups of the project `acl` option:
+   `index.php/announcement/ajax/getLastInfo?repository=<key>&project=<project>` has no `project`
+   entry, while the map of the project is refused to this user.
+9. A close sent by GET (`index.php/announcement/ajax/setCloseInfo?target=all_maps`) is refused
+   with a 403 and adds no row in `announcement_user_close`.
 
 ## Development
 
